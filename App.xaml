@@ -6,5 +6,14 @@
   <SolidColorBrush x:Key="Accent" Color="#398BFF"/>
   <SolidColorBrush x:Key="BackgroundBrush" Color="#080F20"/>
   <SolidColorBrush x:Key="PanelBrush" Color="#111D35"/>
+  <Style x:Key="NavButton" TargetType="Button">
+   <Setter Property="Foreground" Value="White"/>
+   <Setter Property="Background" Value="#1A2B4B"/>
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Padding" Value="14,11"/>
+   <Setter Property="Margin" Value="0,4"/>
+   <Setter Property="HorizontalContentAlignment" Value="Left"/>
+   <Setter Property="Cursor" Value="Hand"/>
+  </Style>
  </Application.Resources>
 </Application>
