@@ -1,0 +1,10 @@
+<Application x:Class="CrystalTop.App"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ StartupUri="MainWindow.xaml">
+ <Application.Resources>
+  <SolidColorBrush x:Key="Accent" Color="#398BFF"/>
+  <SolidColorBrush x:Key="BackgroundBrush" Color="#080F20"/>
+  <SolidColorBrush x:Key="PanelBrush" Color="#111D35"/>
+ </Application.Resources>
+</Application>
