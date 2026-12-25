@@ -1,6 +1,7 @@
 using Microsoft.Web.WebView2.Wpf;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
 namespace CrystalTop;
@@ -82,11 +83,11 @@ public partial class MainWindow : Window
         PageTitle.Text="Crystal Browser";
         var root=Page("Интернет — под рукой","Адресная строка, переходы назад и вперёд.");
         var bar=new DockPanel { LastChildFill=true, Margin=new Thickness(0,0,0,10) };
-        var go=Btn("Перейти",(_,_)=>Navigate()); DockPanel.SetDock(go,Dock.Right); bar.Children.Add(go);
         var address=new TextBox { Text="https://www.bing.com", Padding=new Thickness(10), Background=new SolidColorBrush(Color.FromRgb(11,22,43)), Foreground=Brushes.White, BorderBrush=accent, FontSize=14 };
+        WebView2? web=null;
+        var go=Btn("Перейти",(_,_)=>Navigate()); DockPanel.SetDock(go,Dock.Right); bar.Children.Add(go);
         bar.Children.Add(address);
         var actions=new StackPanel { Orientation=Orientation.Horizontal };
-        WebView2? web=null;
         void Navigate()
         {
             var value=address.Text.Trim();
