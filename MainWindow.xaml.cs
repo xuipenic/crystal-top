@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private TextBox? browserAddress;
     private TextBlock? browserStatus;
     private bool browserReady;
+    private Task? browserInitialization;
     private Uri? pendingBrowserUri;
     private bool gameMode;
     private bool alternateTheme;
@@ -219,27 +220,35 @@ public partial class MainWindow : Window
             browser.NavigationCompleted+=(_,_)=>{if(browser.Source!=null && browserAddress!=null)browserAddress.Text=browser.Source.ToString();if(browserStatus!=null)browserStatus.Text="Готово";};
             browser.CoreWebView2InitializationCompleted+=(_,e)=>{if(!e.IsSuccess && browserStatus!=null)browserStatus.Text="Ошибка WebView2: "+e.InitializationException?.Message;};
         }
+        // A WPF control can only belong to one visual parent.
+        if(browser.Parent is Border previousHost) previousHost.Child=null;
         root.Children.Add(Card(browser,new Thickness(4)));
         if(!browserReady)
         {
-            try
-            {
-                Directory.CreateDirectory(appFolder);
-                var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(appFolder,"BrowserData"));
-                await browser.EnsureCoreWebView2Async(env);
-                browser.CoreWebView2.Settings.AreDefaultContextMenusEnabled=true;
-                browser.CoreWebView2.Settings.IsStatusBarEnabled=true;
-                browser.CoreWebView2.Settings.AreDevToolsEnabled=false;
-                browserReady=true;
-                browserStatus.Text="Браузер готов";
-                browser.Source=pendingBrowserUri ?? browser.Source ?? new Uri("https://duckduckgo.com");
-                pendingBrowserUri=null;
-            }
+            browserStatus.Text="Запускаем встроенный браузер…";
+            browserInitialization ??= InitializeBrowserAsync();
+            try { await browserInitialization; }
             catch(Exception ex)
             {
-                browserStatus.Text="Не удалось запустить браузер. Установи Microsoft Edge WebView2 Runtime. "+ex.Message;
+                browserStatus.Text="Не удалось запустить браузер. Проверь Microsoft Edge WebView2 Runtime. "+ex.Message;
+                browserInitialization=null;
             }
         }
+    }
+
+    private async Task InitializeBrowserAsync()
+    {
+        Directory.CreateDirectory(appFolder);
+        var userData=Path.Combine(appFolder,"BrowserData");
+        var env=await CoreWebView2Environment.CreateAsync(null,userData);
+        await browser!.EnsureCoreWebView2Async(env);
+        browser.CoreWebView2.Settings.AreDefaultContextMenusEnabled=true;
+        browser.CoreWebView2.Settings.IsStatusBarEnabled=true;
+        browser.CoreWebView2.Settings.AreDevToolsEnabled=false;
+        browserReady=true;
+        if(browserStatus!=null)browserStatus.Text="Браузер готов";
+        browser.Source=pendingBrowserUri ?? browser.Source ?? new Uri("https://duckduckgo.com");
+        pendingBrowserUri=null;
     }
 
     private void NavigateBrowser(string input)
