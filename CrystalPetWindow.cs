@@ -33,7 +33,9 @@ public sealed class CrystalPetWindow : Window
         WindowStartupLocation=WindowStartupLocation.CenterOwner; Background=new SolidColorBrush(Color.FromRgb(5,11,27)); Foreground=Brushes.White;
         Load();
         var root=new StackPanel { Margin=new Thickness(24) };
-        root.Children.Add(new TextBlock { Text="ฅ^•ﻌ•^ฅ",FontSize=76,Foreground=new SolidColorBrush(Color.FromRgb(174,211,255)),HorizontalAlignment=HorizontalAlignment.Center });
+        var cat = new TextBlock { Text="ฅ^•ﻌ•^ฅ",FontSize=76,Foreground=new SolidColorBrush(Color.FromRgb(174,211,255)),HorizontalAlignment=HorizontalAlignment.Center,Cursor=System.Windows.Input.Cursors.Hand };
+        cat.MouseLeftButtonUp += (_,_) => { mood.Text="67"; };
+        root.Children.Add(cat);
         root.Children.Add(new TextBlock { Text="CRYSTAL CAT",FontSize=23,FontWeight=FontWeights.Bold,Foreground=accent,HorizontalAlignment=HorizontalAlignment.Center });
         levelText.FontSize=14; levelText.Foreground=new SolidColorBrush(Color.FromRgb(177,196,231)); levelText.HorizontalAlignment=HorizontalAlignment.Center; levelText.Margin=new Thickness(0,5,0,3);
         root.Children.Add(levelText); root.Children.Add(xpBar); root.Children.Add(mood);
