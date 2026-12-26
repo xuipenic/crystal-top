@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private TextBox? browserAddress;
     private TextBlock? browserStatus;
     private bool browserReady;
+    private Uri? pendingBrowserUri;
     private bool gameMode;
     private bool alternateTheme;
     private readonly string appFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CRYSTAL top");
@@ -66,6 +67,23 @@ public partial class MainWindow : Window
         stack.Children.Add(content);
         return Card(stack, new Thickness(17));
     }
+
+    private void AppSearch_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if(e.Key!=System.Windows.Input.Key.Enter)return;
+        var query=AppSearch.Text.Trim().ToLowerInvariant();
+        if(query.Contains("брауз") || query.Contains("интернет"))ShowBrowser();
+        else if(query.Contains("кот") || query.Contains("питом"))ShowCat();
+        else if(query.Contains("телефон"))ShowPhone();
+        else if(query.Contains("настрой"))ShowSettings();
+        else if(query.Contains("о программ"))ShowAbout();
+        else if(query.Contains("замет"))OpenNotes();
+        else if(query.Contains("калькуля"))OpenCalculator();
+        else if(query.Length>0)MessageBox.Show("Раздел не найден. Попробуй: браузер, телефон, котик, настройки, заметки или калькулятор.","Поиск CRYSTAL top");
+        e.Handled=true;
+    }
+
+    private void Profile_Click(object sender, RoutedEventArgs e) => ShowAbout();
 
     private void Nav_Click(object sender, RoutedEventArgs e)
     {
@@ -214,7 +232,8 @@ public partial class MainWindow : Window
                 browser.CoreWebView2.Settings.AreDevToolsEnabled=false;
                 browserReady=true;
                 browserStatus.Text="Браузер готов";
-                if(browser.Source is null)browser.Source=new Uri("https://duckduckgo.com");
+                browser.Source=pendingBrowserUri ?? browser.Source ?? new Uri("https://duckduckgo.com");
+                pendingBrowserUri=null;
             }
             catch(Exception ex)
             {
@@ -232,23 +251,10 @@ public partial class MainWindow : Window
             value=value.Contains('.') && !value.Contains(' ')? "https://"+value : "https://duckduckgo.com/?q="+Uri.EscapeDataString(value);
         if(Uri.TryCreate(value,UriKind.Absolute,out var uri) && (uri.Scheme=="http"||uri.Scheme=="https"))
         {
-            if(!browserReady){_ = StartBrowserAndNavigate(uri);return;}
+            if(!browserReady){pendingBrowserUri=uri;return;}
             browser.Source=uri;
         }
         else if(browserStatus!=null)browserStatus.Text="Введи корректный адрес сайта или поисковый запрос.";
-    }
-
-    private async Task StartBrowserAndNavigate(Uri uri)
-    {
-        try
-        {
-            Directory.CreateDirectory(appFolder);
-            var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(appFolder,"BrowserData"));
-            await browser!.EnsureCoreWebView2Async(env);
-            browserReady=true;
-            browser.Source=uri;
-        }
-        catch(Exception ex){if(browserStatus!=null)browserStatus.Text="Ошибка запуска браузера: "+ex.Message;}
     }
 
     private void ShowPhone()
