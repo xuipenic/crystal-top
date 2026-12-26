@@ -220,21 +220,7 @@ public partial class MainWindow : Window
     private void ShowCat()
     {
         PageTitle.Text="Crystal Cat";
-        var root=Page("ฅ^•ﻌ•^ฅ","Твой виртуальный котик по имени Кристалл.");
-        var stats=new StackPanel();
-        var face=Txt(" ฅ^•ﻌ•^ฅ ",68,true,new SolidColorBrush(Color.FromRgb(169,209,255)));
-        face.HorizontalAlignment=HorizontalAlignment.Center; stats.Children.Add(face);
-        var mood=Txt("Мяу! Я рад тебя видеть.",19,true); mood.HorizontalAlignment=HorizontalAlignment.Center; stats.Children.Add(mood);
-        var hungerText=Txt($"Сытость: {hunger} / 100",14,false,muted);
-        var hungerBar=new ProgressBar { Minimum=0,Maximum=100,Value=hunger,Height=10,Margin=new Thickness(0,6,0,14) };
-        var happyText=Txt($"Радость: {happiness} / 100",14,false,muted);
-        var happyBar=new ProgressBar { Minimum=0,Maximum=100,Value=happiness,Height=10,Margin=new Thickness(0,6,0,14) };
-        stats.Children.Add(hungerText);stats.Children.Add(hungerBar);stats.Children.Add(happyText);stats.Children.Add(happyBar);
-        void Update(string message){hungerText.Text=$"Сытость: {hunger} / 100";hungerBar.Value=hunger;happyText.Text=$"Радость: {happiness} / 100";happyBar.Value=happiness;mood.Text=message;}
-        stats.Children.Add(Btn("🐟 Покормить",(_,_)=>{hunger=Math.Min(100,hunger+20);happiness=Math.Min(100,happiness+5);Update("Мрр! Спасибо за рыбку!");}));
-        stats.Children.Add(Btn("🧶 Поиграть",(_,_)=>{happiness=Math.Min(100,happiness+20);hunger=Math.Max(0,hunger-8);Update("Ура! Давай ещё поиграем!");}));
-        stats.Children.Add(Btn("💤 Погладить",(_,_)=>{happiness=Math.Min(100,happiness+12);Update("Мур-мур-мур...");}));
-        root.Children.Add(Card(stats,new Thickness(24)));
+        new CrystalPetWindow { Owner=this }.ShowDialog();
     }
 
     private void ShowSettings()
